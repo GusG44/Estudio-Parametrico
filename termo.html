@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Parametric Study - Heat Sink</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: white;
+        text-align: center;
+        margin: 0;
+    }
+
+    header {
+        background: #1e293b;
+        padding: 20px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .container {
+        padding: 20px;
+    }
+
+    input {
+        padding: 8px;
+        margin: 5px;
+        border-radius: 8px;
+        border: none;
+        width: 120px;
+    }
+
+    button {
+        padding: 10px 20px;
+        background: #22c55e;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #16a34a;
+    }
+
+    canvas {
+        background: white;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+Parametric Study of Heat Sink Mass
+</header>
+
+<div class="container">
+
+    <h3>Input Parameters</h3>
+
+    <label>Power (W):</label>
+    <input type="number" id="power" value="30"><br>
+
+    <label>Device Mass (kg):</label>
+    <input type="number" id="mass_device" value="0.02"><br>
+
+    <label>Specific Heat (J/kg°C):</label>
+    <input type="number" id="cp" value="850"><br>
+
+    <label>Time (s):</label>
+    <input type="number" id="time" value="300"><br>
+
+    <label>Ambient Temp (°C):</label>
+    <input type="number" id="temp" value="25"><br><br>
+
+    <button onclick="calculate()">Run Study</button>
+
+    <canvas id="chart" width="600" height="400"></canvas>
+
+</div>
+
+<script>
+function calculate() {
+
+    let P = parseFloat(document.getElementById("power").value);
+    let m_device = parseFloat(document.getElementById("mass_device").value);
+    let cp = parseFloat(document.getElementById("cp").value);
+    let t = parseFloat(document.getElementById("time").value);
+    let T_inf = parseFloat(document.getElementById("temp").value);
+
+    if (P <= 0 || m_device <= 0 || cp <= 0 || t <= 0) {
+        alert("Invalid input values");
+        return;
+    }
+
+    let masses = [];
+    let temps = [];
+
+    for (let m = 0; m <= 1; m += 0.1) {
+
+        let total_mass = m_device + m;
+
+        let deltaT = (P * t) / (total_mass * cp);
+
+        let Tmax = T_inf + deltaT;
+
+        masses.push(m.toFixed(2));
+        temps.push(Tmax.toFixed(2));
+    }
+
+    drawChart(masses, temps);
+}
+
+let chart;
+
+function drawChart(masses, temps) {
+
+    let ctx = document.getElementById('chart').getContext('2d');
+
+    if (chart) {
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: masses,
+            datasets: [{
+                label: 'Maximum Temperature (°C)',
+                data: temps,
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: { color: 'black' }
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Heat Sink Mass (kg)',
+                        color: 'black'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Temperature (°C)',
+                        color: 'black'
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
